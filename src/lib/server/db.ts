@@ -14,6 +14,7 @@ export interface User {
   balance: number;
   warnings: number;
   suspended: boolean;
+  demotedAt?: string; // ISO time of the last VIP demotion (UC-13); promotion counts purchases after it
 }
 
 export interface Book {

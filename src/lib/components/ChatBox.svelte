@@ -2,7 +2,7 @@
   // "Ask the clerk": the chat box on every page. Each reply says where it came from.
   import { tick } from 'svelte';
 
-  type Msg = { from: 'you' | 'clerk'; text: string; source?: string; files?: string[]; score?: number };
+  type Msg = { from: 'you' | 'clerk'; text: string; source?: string; files?: string[]; score?: number; accountData?: boolean };
   let open = $state(false);
   let question = $state('');
   let busy = $state(false);
@@ -33,7 +33,7 @@
       const res = await fetch('/chat', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ question: q }) });
       if (!res.ok) throw new Error(String(res.status));
       const r = await res.json();
-      messages.push({ from: 'clerk', text: r.answer, source: r.source, files: r.files, score: r.score });
+      messages.push({ from: 'clerk', text: r.answer, source: r.source, files: r.files, score: r.score, accountData: r.accountData });
     } catch {
       messages.push({ from: 'clerk', text: 'The store server did not answer. Is it still running?', source: 'error' });
     }
@@ -63,7 +63,7 @@
             <p>{m.text}</p>
             {#if m.source}
               <p class="source {m.source}">
-                {label[m.source]}{#if m.files?.length} · {m.files.join(', ')}{/if}{#if m.score !== undefined} · best match {m.score}{/if}
+                {label[m.source]}{#if m.accountData}, using your account records{/if}{#if m.files?.length} · {m.files.join(', ')}{/if}{#if m.score !== undefined} · best match {m.score}{/if}
               </p>
             {/if}
           </div>

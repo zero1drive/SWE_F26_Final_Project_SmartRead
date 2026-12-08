@@ -11,6 +11,7 @@ export const load = ({ locals, url }) => {
   const ledger = read('ledger');
   const books = read('books');
   const history = purchaseHistory(ledger, me.username);
+  const sinceDemotion = purchaseHistory(ledger, me.username, me.demotedAt); // what counts toward VIP
   const mine = ledger
     .filter((e) => e.username === me.username)
     .reverse()
@@ -27,8 +28,8 @@ export const load = ({ locals, url }) => {
       }, 0)
     ),
     rules: {
-      purchasesLeft: Math.max(0, PROMOTE_AFTER_PURCHASES + 1 - history.count),
-      spendLeft: money(Math.max(0, PROMOTE_AFTER_SPENT - history.spent)),
+      purchasesLeft: Math.max(0, PROMOTE_AFTER_PURCHASES + 1 - sinceDemotion.count),
+      spendLeft: money(Math.max(0, PROMOTE_AFTER_SPENT - sinceDemotion.spent)),
       discount: VC_DISCOUNT * 100,
       warningsLimit: WARNINGS_LIMIT
     },

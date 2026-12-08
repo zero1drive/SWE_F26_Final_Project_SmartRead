@@ -21,6 +21,7 @@ interface Account {
   balance: number;
   warnings: number;
   suspended: boolean;
+  demotedAt?: string; // set when a VC is demoted; promotion only counts purchases after it
 }
 
 export const money = (n: number) => Math.round(n * 100) / 100;
@@ -93,11 +94,17 @@ export function moderate(text: string, taboo: string[]): { count: number; blocke
   return { count, blocked: false, text: text.replace(re, '*') };
 }
 
-/** A blocked comment earns one warning. Over the limit: RC suspended, VC demoted (warnings reset). */
-export function addWarning<A extends Account>(account: A): { account: A; suspended: boolean; demoted: boolean } {
+/**
+ * A blocked comment earns one warning. Over the limit: RC suspended, VC demoted (warnings reset).
+ * A demotion is stamped with `now`, so purchases made before it no longer count toward VIP.
+ */
+export function addWarning<A extends Account>(
+  account: A,
+  now: string = new Date().toISOString()
+): { account: A; suspended: boolean; demoted: boolean } {
   const warnings = account.warnings + 1;
   if (warnings > WARNINGS_LIMIT && account.role === 'VC') {
-    return { account: { ...account, role: 'RC', warnings: 0 }, suspended: false, demoted: true };
+    return { account: { ...account, role: 'RC', warnings: 0, demotedAt: now }, suspended: false, demoted: true };
   }
   if (warnings > WARNINGS_LIMIT && account.role === 'RC') {
     return { account: { ...account, warnings, suspended: true }, suspended: true, demoted: false };
@@ -138,12 +145,19 @@ export function validRating(raw: unknown): number | null {
   return Number.isInteger(n) && n >= 1 && n <= 5 ? n : null;
 }
 
-/** Purchase count and total spent, from the ledger. */
+/**
+ * Purchase count and total spent, from the ledger.
+ * With `since` (a demotion time), only purchases after it count. This is what VIP promotion uses,
+ * so a demoted VIP has to earn the status again instead of getting it back on the next purchase.
+ */
 export function purchaseHistory(
-  ledger: { username: string; type: string; amount: number }[],
-  username: string
+  ledger: { at?: string; username: string; type: string; amount: number }[],
+  username: string,
+  since?: string
 ): { count: number; spent: number } {
-  const mine = ledger.filter((e) => e.username === username && e.type === 'purchase');
+  const mine = ledger.filter(
+    (e) => e.username === username && e.type === 'purchase' && (!since || (e.at ?? '') > since)
+  );
   return { count: mine.length, spent: money(mine.reduce((s, e) => s + e.amount, 0)) };
 }
 

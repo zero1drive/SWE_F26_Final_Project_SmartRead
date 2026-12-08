@@ -6,6 +6,8 @@ import {
   orderList,
   priceFor,
   purchase,
+  purchaseHistory,
+  shouldPromote,
   validateDeposit,
   validRating,
   weightedAverage
@@ -147,5 +149,38 @@ describe('weighted ratings and order lists', () => {
     expect(validRating('0')).toBe(null);
     expect(validRating('6')).toBe(null);
     expect(validRating('2.5')).toBe(null);
+  });
+});
+
+describe('a demoted VIP has to earn VIP again', () => {
+  const ledger = [
+    { at: '2026-11-01T10:00:00.000Z', username: 'v', type: 'purchase', amount: 10 },
+    { at: '2026-11-02T10:00:00.000Z', username: 'v', type: 'purchase', amount: 10 },
+    { at: '2026-11-03T10:00:00.000Z', username: 'v', type: 'purchase', amount: 10 },
+    { at: '2026-11-04T10:00:00.000Z', username: 'v', type: 'purchase', amount: 10 },
+    { at: '2026-11-04T11:00:00.000Z', username: 'v', type: 'deposit', amount: 50 },
+    { at: '2026-11-06T10:00:00.000Z', username: 'v', type: 'purchase', amount: 12 }
+  ];
+
+  it('stamps the demotion time', () => {
+    const r = addWarning({ ...vc, warnings: 2, demotedAt: undefined as string | undefined }, '2026-11-05T00:00:00.000Z');
+    expect(r.demoted).toBe(true);
+    expect(r.account.demotedAt).toBe('2026-11-05T00:00:00.000Z');
+  });
+
+  it('counts only purchases after the demotion', () => {
+    expect(purchaseHistory(ledger, 'v')).toEqual({ count: 5, spent: 52 });
+    expect(purchaseHistory(ledger, 'v', '2026-11-05T00:00:00.000Z')).toEqual({ count: 1, spent: 12 });
+  });
+
+  it('is not re-promoted by the next purchase', () => {
+    const demoted = { ...rc, demotedAt: '2026-11-05T00:00:00.000Z' };
+    const r = purchase(demoted, 12, purchaseHistory(ledger, 'v', demoted.demotedAt));
+    expect(r.ok && r.promoted).toBe(false);
+    expect(r.ok && r.account.role).toBe('RC');
+  });
+
+  it('is promoted again after more than 3 new purchases', () => {
+    expect(shouldPromote('RC', 4, 40)).toBe(true);
   });
 });
