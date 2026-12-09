@@ -44,7 +44,7 @@
 <svelte:head><title>Log in · smartread</title></svelte:head>
 
 <div class="cols">
-  <section>
+  <section class="panel">
     <h1>Log in</h1>
     {#if form?.error}<p class="notice bad">{form.error}</p>{/if}
     <form method="POST" action="?/login" class="stack">
@@ -53,13 +53,13 @@
       <button class="primary">Log in</button>
     </form>
 
-    <div class="face ruled">
-      <p class="hand or">or</p>
+    <div class="face">
+      <p class="or"><span>or</span></p>
       {#if faceMsg}<p class="notice" class:bad={faceMsg.bad}>{faceMsg.text}</p>{/if}
       {#if faceState !== 'idle'}
         <!-- svelte-ignore a11y_media_has_caption -->
         <video bind:this={video} playsinline muted></video>
-        <p class="hand looking">{faceState === 'looking' ? 'look at the camera…' : 'checking…'}</p>
+        <p class="looking">{faceState === 'looking' ? 'look at the camera…' : 'checking…'}</p>
       {:else}
         <button onclick={faceLogin}>Log in with my face</button>
         <p class="small muted">Enrol your face first from your account page.</p>
@@ -67,8 +67,8 @@
     </div>
 
     {#if data.demoAccounts.length}
-      <div class="ruled">
-        <p class="hand demo-label">demo: log in as…</p>
+      <div class="demo-box">
+        <p class="demo-label">Demo accounts</p>
         <div class="demo">
           {#each data.demoAccounts as a}
             <form method="POST" action="?/demo" use:enhance>
@@ -84,7 +84,7 @@
     {/if}
   </section>
 
-  <section class="register">
+  <section class="register panel">
     <h2>New here?</h2>
     <p class="muted">Open an account to buy books. You start as a member with $0; add funds from your account page.</p>
     {#if form?.regError}<p class="notice bad">{form.regError}</p>{/if}
@@ -102,16 +102,21 @@
   .stack { display: grid; gap: 0.9rem; max-width: 340px; }
   .stack input { width: 100%; margin-top: 0.2rem; }
   .stack button { justify-self: start; }
-  .register { border-left: 1px solid var(--rule); padding-left: 3rem; }
-  .or { font-size: 1.4rem; color: var(--ink-soft); margin: 0 0 0.4rem; }
-  .face video { width: 240px; aspect-ratio: 4/3; background: var(--ink); display: block; transform: scaleX(-1); }
-  .looking { font-size: 1.3rem; color: var(--accent); }
-  .demo-label { font-size: 1.4rem; color: var(--accent); margin: 0 0 0.5rem; }
+  .cols { align-items: start; }
+  .cols section { padding: 2rem; }
+  h1 { font-size: 2rem; }
+  .register { background: transparent; box-shadow: none; border-style: dashed; }
+  .face, .demo-box { margin-top: 1.75rem; }
+  .demo-box { padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+  .or { display: flex; align-items: center; gap: 0.8rem; color: var(--ink-soft); font-size: 0.85rem; margin: 0 0 1rem; max-width: 340px; }
+  .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--rule); }
+  .face video { width: 240px; aspect-ratio: 4/3; background: var(--ink); display: block; transform: scaleX(-1); border-radius: var(--radius); }
+  .looking { font-weight: 500; color: var(--honey-deep); margin-top: 0.6rem; }
+  .demo-label { font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); margin: 0 0 0.6rem; }
   .demo { display: flex; flex-wrap: wrap; gap: 0.5rem; }
   .demo form { margin: 0; }
-  .demo button { font-size: 0.9rem; padding: 0.3em 0.7em; }
+  .demo button { font-size: 0.875rem; padding: 0.4em 0.9em; }
   @media (max-width: 720px) {
     .cols { grid-template-columns: 1fr; }
-    .register { border-left: 0; padding-left: 0; border-top: 1px solid var(--rule); padding-top: 1.5rem; }
   }
 </style>

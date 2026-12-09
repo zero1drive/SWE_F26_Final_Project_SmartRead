@@ -1,27 +1,32 @@
-/* smartread: a small library in the evening. All colours and sizes live here. */
+/* smartread: a small bookshop at lamp-lighting time. All colours and sizes live here. */
 :root {
-  --paper: #f5eedf;
-  --paper-deep: #ebdfc6;
-  --card: #fbf7ee;
-  --ink: #2b2119;
-  --ink-soft: #66574a;
-  --rule: #d6c5a3;
-  --accent: #6d1f24; /* oxblood */
-  --accent-soft: #8d3a3a;
-  --brass: #b08a3e;
-  --wood: #7a4f2e;
-  --wood-dark: #4b2f1b;
-  --ok: #2f5a3a;
-  --bad: #8a2323;
+  --paper: #f6eee8; /* blush linen */
+  --paper-deep: #efe3d9;
+  --card: #fffbf8; /* shell */
+  --ink: #1f1a17;
+  --ink-soft: #6e625a;
+  --rule: #e6d8cc;
+  --honey: #e8b460;
+  --honey-light: #f6d595;
+  --honey-deep: #9a6a1f; /* honey dark enough for text on linen */
+  --wood: #5a3f2c;
+  --wood-light: #7b5a40;
+  --ok: #3e6b4a;
+  --ok-bg: #e7efe4;
+  --bad: #a6402f;
+  --bad-bg: #f7e2dc;
+  --glow: rgba(240, 190, 105, 0.45);
 
-  --serif: 'Literata', Georgia, 'Times New Roman', serif; /* reading text */
-  --display: 'IM Fell English', Georgia, serif; /* headings: 1670s Oxford type, inky and uneven */
-  --display-sc: 'IM Fell English SC', Georgia, serif; /* small caps for shelf labels */
-  --hand: 'Gaegu', 'Comic Sans MS', cursive;
+  --sans: 'Bricolage Grotesque Variable', 'Segoe UI', system-ui, sans-serif; /* headings and interface */
+  --serif: 'Literata', Georgia, serif; /* reading text: descriptions, reviews, journal */
+  --hand: 'Gaegu', 'Comic Sans MS', cursive; /* the logo and the odd margin note */
 
   --gutter: clamp(16px, 4vw, 48px);
-  --measure: 68ch;
-  --radius: 3px;
+  --measure: 66ch;
+  --radius: 14px; /* panels */
+  --radius-sm: 10px; /* inputs */
+  --pill: 999px; /* buttons and chips */
+  --shadow: 0 1px 2px rgba(74, 52, 36, 0.06), 0 12px 32px -12px rgba(74, 52, 36, 0.18);
 }
 
 * { box-sizing: border-box; }
@@ -31,88 +36,124 @@ html { background: var(--paper); }
 body {
   margin: 0;
   color: var(--ink);
-  font-family: var(--serif);
-  font-size: 17px;
-  line-height: 1.6;
-  background:
-    radial-gradient(ellipse at 20% 0%, rgba(255, 250, 235, 0.9), transparent 60%),
-    var(--paper);
+  font-family: var(--sans);
+  font-size: 16.5px;
+  line-height: 1.55;
+  font-optical-sizing: auto;
+  background: var(--paper);
   min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
 }
 
 h1, h2, h3 {
-  font-family: var(--display);
-  font-weight: 400;
-  line-height: 1.15;
+  font-family: var(--sans);
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
   margin: 0 0 0.5em;
+  text-wrap: balance;
 }
-h1 { font-size: 2.4rem; }
-h2 { font-size: 1.65rem; }
-h3 { font-size: 1.25rem; }
+h1 { font-size: clamp(2rem, 3.6vw, 2.75rem); }
+h2 { font-size: 1.55rem; }
+h3 { font-size: 1.15rem; letter-spacing: -0.01em; }
 
-a { color: var(--accent); text-underline-offset: 3px; text-decoration-thickness: 1px; }
-a:hover { color: var(--accent-soft); }
+a { color: var(--honey-deep); text-underline-offset: 3px; text-decoration-thickness: 1px; }
+a:hover { color: var(--ink); }
 
 p { margin: 0 0 1em; }
 
-.hand { font-family: var(--hand); font-weight: 300; letter-spacing: 0.06em; }
+.reading { font-family: var(--serif); line-height: 1.7; }
+.hand { font-family: var(--hand); font-weight: 400; letter-spacing: 0.04em; }
 .muted { color: var(--ink-soft); }
 .small { font-size: 0.875rem; }
 
-/* Buttons: square-ish, inked, no pills */
+/* Buttons: pills. Plain ones are outlined; .primary is honey; .dark is ink. */
 button, .button {
   font: inherit;
   font-size: 0.95rem;
-  padding: 0.45em 1.1em;
-  border: 1.5px solid var(--ink);
-  border-radius: var(--radius);
+  font-weight: 500;
+  line-height: 1.2;
+  padding: 0.6em 1.25em;
+  border: 1px solid var(--rule);
+  border-radius: var(--pill);
   background: var(--card);
   color: var(--ink);
   cursor: pointer;
   text-decoration: none;
   display: inline-block;
+  transition: background-color 0.15s ease, border-color 0.15s ease, transform 0.1s ease;
 }
-button:hover, .button:hover { background: var(--paper-deep); }
-button.primary, .button.primary { background: var(--accent); border-color: var(--accent); color: #f8efe0; }
-button.primary:hover, .button.primary:hover { background: var(--accent-soft); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+button:hover, .button:hover { border-color: var(--ink-soft); color: var(--ink); }
+button:active, .button:active { transform: translateY(1px); }
+button.primary, .button.primary {
+  background: linear-gradient(180deg, var(--honey-light), var(--honey));
+  border-color: #d9a24c;
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6) inset, 0 6px 16px -8px rgba(154, 106, 31, 0.6);
+}
+button.primary:hover, .button.primary:hover { background: var(--honey); border-color: #c99341; }
+button.dark, .button.dark { background: var(--ink); border-color: var(--ink); color: var(--card); }
+button.dark:hover, .button.dark:hover { background: #3a302a; color: var(--card); }
+button:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
 
 input, select, textarea {
   font: inherit;
   font-size: 0.95rem;
-  padding: 0.4em 0.6em;
+  padding: 0.6em 0.8em;
   border: 1px solid var(--rule);
-  border-bottom: 1.5px solid var(--ink-soft);
-  border-radius: 0;
+  border-radius: var(--radius-sm);
   background: var(--card);
   color: var(--ink);
+  transition: border-color 0.15s ease, box-shadow 0.15s ease;
 }
-input:focus, select:focus, textarea:focus, button:focus-visible {
-  outline: 2px solid var(--brass);
-  outline-offset: 1px;
+input:hover, select:hover, textarea:hover { border-color: #d5c3b4; }
+input:focus, select:focus, textarea:focus {
+  outline: none;
+  border-color: var(--honey);
+  box-shadow: 0 0 0 3px rgba(232, 180, 96, 0.3);
 }
-label { display: block; font-size: 0.9rem; color: var(--ink-soft); }
+button:focus-visible, a:focus-visible, .button:focus-visible {
+  outline: 2px solid var(--honey-deep);
+  outline-offset: 2px;
+}
+input[type='file'] { padding: 0.45em; font-size: 0.85rem; }
+input[type='radio'] { accent-color: var(--honey-deep); }
+label { display: block; font-size: 0.875rem; font-weight: 500; color: var(--ink-soft); }
 
 /* Messages (SR-03) */
 .notice {
-  padding: 0.6em 0.9em;
-  border-left: 4px solid var(--ok);
-  background: #e8efe2;
+  padding: 0.7em 1em;
+  border-radius: var(--radius-sm);
+  background: var(--ok-bg);
+  color: #24402c;
   margin: 0 0 1em;
 }
-.notice.bad { border-color: var(--bad); background: #f3e1dc; }
+.notice.bad { background: var(--bad-bg); color: #6e2619; }
 
-/* A ruled page section, like a ledger */
+/* A section break: space and one faint line */
 .ruled {
   border-top: 1px solid var(--rule);
-  padding-top: 1.25rem;
-  margin-top: 2rem;
+  padding-top: 2rem;
+  margin-top: 3rem;
+}
+
+/* A soft raised surface, for the few things that should feel like objects */
+.panel {
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+  padding: 1.4rem 1.5rem;
 }
 
 table { border-collapse: collapse; width: 100%; font-size: 0.95rem; }
-th, td { text-align: left; padding: 0.4em 0.6em; border-bottom: 1px solid var(--rule); vertical-align: top; }
-th { font-weight: 600; font-size: 0.85rem; color: var(--ink-soft); }
+th, td { text-align: left; padding: 0.6em 0.75em; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-weight: 500; font-size: 0.85rem; color: var(--ink-soft); }
+tbody tr:hover td { background: rgba(255, 251, 248, 0.7); }
 
 .visually-hidden {
   position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
 }

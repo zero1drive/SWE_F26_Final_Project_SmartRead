@@ -27,13 +27,13 @@
     <p class="small muted"><a href="/catalog?category={encodeURIComponent(b.category)}">{b.category}</a> · {b.year}</p>
     <h1>{b.title}</h1>
     <p class="author">by <a href="/catalog?author={encodeURIComponent(b.author)}">{b.author}</a></p>
-    <p class="desc">{b.description}</p>
+    <p class="desc reading">{b.description}</p>
 
-    <div class="buy ruled">
+    <div class="buy panel">
       <p class="price">
         {#if data.yourPrice !== null && data.yourPrice !== b.price}
           <s class="muted">${b.price.toFixed(2)}</s> <strong>${data.yourPrice.toFixed(2)}</strong>
-          <span class="hand vip">your VIP price</span>
+          <span class="vip">Your VIP price</span>
         {:else}
           <strong>${b.price.toFixed(2)}</strong>
         {/if}
@@ -42,7 +42,7 @@
         <p class="notice">{form.bought}</p>
         {#if form.promoted}
           <p class="notice promo">
-            <span class="hand">congratulations!</span> You've made more than 3 purchases or spent over $200, so you are
+            <strong>Congratulations!</strong> You've made more than 3 purchases or spent over $200, so you are
             now a <strong>VIP member</strong>: 10% off every book from here on.
           </p>
         {/if}
@@ -81,10 +81,10 @@
           <p class="meta">
             <span class="stars">{stars(r.stars)}</span>
             <strong>{r.name}</strong>
-            {#if r.verified}<span class="verified hand">✓ verified purchase</span>{/if}
+            {#if r.verified}<span class="verified">Verified purchase</span>{/if}
             {#if r.mine}<span class="small muted">(yours)</span>{/if}
           </p>
-          {#if r.comment}<p>{r.comment}</p>{/if}
+          {#if r.comment}<p class="reading">{r.comment}</p>{/if}
         </li>
       {:else}
         <li class="muted">No reviews yet. Be the first.</li>
@@ -94,7 +94,7 @@
     <form
       method="POST"
       action="?/review"
-      class="write"
+      class="write panel"
       use:enhance={() => async ({ update }) => update({ reset: false })}
     >
       <h3>{data.reviews.some((r) => r.mine) ? 'Change your review' : 'Leave a review'}</h3>
@@ -120,33 +120,37 @@
 
 <style>
   .book { display: grid; grid-template-columns: 260px minmax(0, 1fr); gap: 3rem; align-items: start; }
-  .cover img { width: 100%; display: block; aspect-ratio: 2/3; object-fit: cover; border-radius: 1px 3px 3px 1px; }
-  .cover .plank { height: 14px; margin: 0 -14px; background: linear-gradient(var(--wood), var(--wood-dark)); border-radius: 2px; }
-  h1 { font-size: clamp(1.8rem, 3.5vw, 2.6rem); margin-bottom: 0.2rem; }
-  .author { font-style: italic; font-size: 1.15rem; }
+  .cover img { width: 100%; display: block; aspect-ratio: 2/3; object-fit: cover; border-radius: 2px 5px 5px 2px; box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.14), 0 24px 40px -18px rgba(60, 40, 25, 0.55); }
+  .cover { position: relative; isolation: isolate; }
+  .cover::before { content: ''; position: absolute; inset: -20% -35% 10%; z-index: -1; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; }
+  .cover .plank { margin: 0 -14px; height: 12px; border-radius: 999px; background: linear-gradient(180deg, var(--wood-light), var(--wood) 60%, #46301f); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 10px 16px -10px rgba(60, 40, 25, 0.55); }
+  h1 { font-size: clamp(2rem, 4.5vw, 3.2rem); letter-spacing: -0.03em; margin-bottom: 0.35rem; }
+  .author { font-size: 1.1rem; color: var(--ink-soft); }
   .desc { max-width: var(--measure); font-size: 1.05rem; }
-  .price { font-size: 1.5rem; margin-bottom: 0.6rem; }
-  .vip { color: var(--accent); font-size: 1.3rem; margin-left: 0.4rem; }
-  .buy form { display: flex; gap: 1rem; align-items: baseline; }
-  .promo { border-color: var(--brass); background: #f3ead2; }
-  .promo .hand { color: var(--accent); font-size: 1.3rem; }
-  .head { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: baseline; }
-  .stars { color: var(--brass); letter-spacing: 0.05em; }
-  .tag { font-size: 0.8rem; border: 1px solid currentColor; padding: 0.05em 0.5em; margin-left: 0.5rem; }
+  .price { font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; margin-bottom: 0.9rem; display: flex; align-items: center; gap: 0.6rem; flex-wrap: wrap; }
+  .price s { font-size: 1.1rem; font-weight: 400; }
+  .buy { max-width: 460px; margin-top: 1.75rem; }
+  .buy .small:last-child { margin: 0.9rem 0 0; }
+  .vip { font-size: 0.8rem; font-weight: 500; padding: 0.25em 0.75em; border-radius: var(--pill); background: var(--honey-light); color: #5c3f0f; letter-spacing: 0; }
+  .buy form { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+  .promo { background: #fbecd0; color: #5c3f0f; }
+    .head { display: flex; flex-wrap: wrap; gap: 0.5rem 2rem; align-items: baseline; }
+  .stars { color: var(--honey); letter-spacing: 0.08em; }
+  .tag { font-size: 0.8rem; font-weight: 500; border: 1px solid currentColor; border-radius: var(--pill); padding: 0.15em 0.7em; margin-left: 0.5rem; }
   .tag.to-order { color: var(--ok); }
   .tag.no-order { color: var(--bad); }
   .cols { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; }
   .list { list-style: none; padding: 0; margin: 0; }
-  .list li { border-bottom: 1px dashed var(--rule); padding: 0.8rem 0; }
+  .list li { border-bottom: 1px solid var(--rule); padding: 1rem 0; }
   .list li p { margin: 0.2rem 0; max-width: var(--measure); }
   .meta { display: flex; gap: 0.7rem; align-items: baseline; flex-wrap: wrap; }
-  .verified { color: var(--ok); font-size: 1.1rem; }
+  .verified { font-size: 0.75rem; font-weight: 500; color: var(--ok); background: var(--ok-bg); padding: 0.15em 0.6em; border-radius: var(--pill); }
   .write { display: grid; gap: 0.8rem; align-content: start; }
   .write textarea { width: 100%; margin-top: 0.2rem; }
   .write button { justify-self: start; }
   .rate { border: 0; padding: 0; margin: 0; display: flex; gap: 1rem; }
   .rate legend { margin-bottom: 0.3rem; }
-  .rate label { display: inline-flex; gap: 0.3rem; color: var(--ink); }
+  .rate label { display: inline-flex; gap: 0.3rem; color: var(--ink); align-items: center; }
   @media (max-width: 760px) {
     .book, .cols { grid-template-columns: 1fr; }
     .cover { max-width: 200px; }

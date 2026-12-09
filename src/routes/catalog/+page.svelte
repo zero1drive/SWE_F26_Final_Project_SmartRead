@@ -11,7 +11,7 @@
 
 <div class="layout">
   <aside>
-    <form method="GET" class="filters">
+    <form method="GET" class="filters panel">
       <label>Keywords <input name="q" value={f.q} placeholder="title, author, subject" /></label>
       <label>Category
         <select name="category" value={f.category}>
@@ -39,7 +39,7 @@
       method="POST"
       action="?/picture"
       enctype="multipart/form-data"
-      class="picture ruled"
+      class="picture panel"
       use:enhance={() => {
         searching = true;
         return async ({ update }) => {
@@ -48,7 +48,7 @@
         };
       }}
     >
-      <h2 class="hand">search by picture</h2>
+      <h2>Search by picture</h2>
       <p class="small muted">Upload a photo of a cover or a figure from a book. The AI describes it and we find the closest books.</p>
       <input name="image" type="file" accept="image/*" aria-label="Picture to search with" />
       <button disabled={searching}>{searching ? 'Looking…' : 'Find this book'}</button>
@@ -94,16 +94,20 @@
 </div>
 
 <style>
-  .layout { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 3rem; }
+  .layout { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: 3rem; align-items: start; }
+  aside { position: sticky; top: 1.5rem; }
+  h1 { font-size: clamp(2rem, 4vw, 2.8rem); letter-spacing: -0.03em; }
   .filters { display: grid; gap: 0.8rem; }
   .filters input, .filters select { width: 100%; margin-top: 0.2rem; }
   .years { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; }
   .row { display: flex; gap: 1rem; align-items: baseline; }
   .picture { display: grid; gap: 0.6rem; }
-  .picture h2 { font-size: 1.5rem; color: var(--accent); margin: 0; font-weight: 400; }
-  .picture input { max-width: 100%; font-size: 0.85rem; }
+  .picture { margin-top: 1.25rem; }
+  .picture h2 { font-size: 1.05rem; margin: 0; }
+  .picture p { margin: 0; }
+  .picture input { width: 100%; min-width: 0; font-size: 0.8rem; }
   .picture button { justify-self: start; }
-  .picture-results { border-bottom: 1px solid var(--rule); margin-bottom: 2rem; }
-  .said { color: var(--accent); font-size: 1.15rem; }
-  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } }
+  .picture-results { border-bottom: 1px solid var(--rule); margin-bottom: 2.5rem; }
+  .said { color: var(--honey-deep); font-size: 1.15rem; }
+  @media (max-width: 760px) { .layout { grid-template-columns: 1fr; } aside { position: static; } }
 </style>

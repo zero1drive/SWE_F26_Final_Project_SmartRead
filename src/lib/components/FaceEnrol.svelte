@@ -68,16 +68,16 @@
     {#if phase === 'camera'}
       <button class="primary" onclick={capture}>Take {frames} pictures</button>
     {:else}
-      <p class="hand progress">hold still… {taken}/{frames}</p>
+      <p class="progress">hold still… {taken}/{frames}</p>
     {/if}
   {:else if phase === 'training'}
-    <p class="hand progress">training… this takes a minute or two on a laptop</p>
+    <p class="progress">training… this takes a minute or two on a laptop</p>
   {:else}
     <button onclick={open}>{phase === 'done' ? 'Enrol again' : 'Enrol my face'}</button>
   {/if}
 </div>
 
 <style>
-  video { width: 240px; aspect-ratio: 4/3; background: var(--ink); display: block; margin-bottom: 0.6rem; transform: scaleX(-1); }
-  .progress { font-size: 1.4rem; color: var(--accent); }
+  video { width: 240px; aspect-ratio: 4/3; background: var(--ink); display: block; margin-bottom: 0.8rem; border-radius: var(--radius); transform: scaleX(-1); }
+  .progress { font-weight: 500; color: var(--honey-deep); }
 </style>

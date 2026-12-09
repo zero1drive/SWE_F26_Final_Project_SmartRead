@@ -15,7 +15,7 @@
     <h1>{me.name}</h1>
     <p class="status">
       {#if me.role === 'VC'}
-        <span class="hand badge">VIP member</span> You get {data.rules.discount}% off every book{#if data.savings > 0},
+        <span class="badge">VIP member</span> You get {data.rules.discount}% off every book{#if data.savings > 0},
           and have saved ${data.savings.toFixed(2)} so far{/if}.
       {:else}
         Member. Make {data.rules.purchasesLeft} more {data.rules.purchasesLeft === 1 ? 'purchase' : 'purchases'}, or spend
@@ -29,7 +29,7 @@
     </p>
   </section>
 
-  <section class="balance">
+  <section class="balance panel">
     <p class="label small muted">Balance</p>
     <p class="amount" class:neg={me.balance < 1}>${me.balance.toFixed(2)}</p>
     {#if form?.ok}<p class="notice">{form.ok}</p>{/if}
@@ -70,11 +70,11 @@
 
 <style>
   .top { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 3rem; }
-  .badge { color: var(--accent); font-size: 1.4rem; margin-right: 0.3rem; }
+  .badge { display: inline-block; font-size: 0.8rem; font-weight: 500; padding: 0.2em 0.7em; border-radius: var(--pill); background: var(--honey-light); color: #5c3f0f; margin-right: 0.4rem; vertical-align: 0.1em; }
   .status { max-width: 50ch; font-size: 1.05rem; }
-  .balance { border-left: 1px solid var(--rule); padding-left: 2rem; }
-  .label { margin: 0; text-transform: uppercase; letter-spacing: 0.1em; }
-  .amount { font-size: 2.6rem; margin: 0 0 0.6rem; line-height: 1.1; }
+  .balance { align-self: start; }
+  .label { margin: 0 0 0.2rem; font-weight: 500; }
+  .amount { font-size: 2.8rem; font-weight: 600; letter-spacing: -0.03em; margin: 0 0 0.9rem; line-height: 1; }
   .amount.neg { color: var(--bad); }
   .balance form { display: flex; align-items: center; gap: 0.4rem; margin-bottom: 0.6rem; }
   .balance input { width: 8rem; }
@@ -83,6 +83,5 @@
   td.out { color: var(--ink); }
   @media (max-width: 760px) {
     .top { grid-template-columns: 1fr; }
-    .balance { border-left: 0; padding-left: 0; }
   }
 </style>
