@@ -1,5 +1,5 @@
 import { error, fail } from '@sveltejs/kit';
-import { read, write, type Review } from '$lib/server/db';
+import { currentUser, read, write, type Review } from '$lib/server/db';
 import {
   FINE, addWarning, moderate, orderList, priceFor, purchase, purchaseHistory, usd, validRating, weightedAverage
 } from '$lib/server/rules';
@@ -40,7 +40,7 @@ export const load = ({ params, locals }) => {
 
 export const actions = {
   buy: async ({ params, locals }) => {
-    const me = locals.user;
+    const me = currentUser(locals.user); // fresh balance, so two quick clicks can't both spend it
     if (!me) return fail(401, { buyError: 'Log in to buy books.' });
     if (me.role === 'SU') return fail(403, { buyError: 'The manager account cannot buy books.' });
     const book = read('books').find((b) => b.id === params.id);
@@ -76,7 +76,7 @@ export const actions = {
     if (comment.length > 2000) return fail(400, { reviewError: 'Please keep comments under 2000 characters.', comment });
     if (!read('books').some((b) => b.id === params.id)) return fail(404, { reviewError: 'That book is gone.' });
 
-    const me = locals.user;
+    const me = currentUser(locals.user); // fresh warnings count
     const author = me?.username ?? `visitor:${locals.visitorId}`;
     const mod = moderate(comment, read('taboo'));
 

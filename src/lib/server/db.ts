@@ -97,3 +97,15 @@ export function write<K extends keyof Files>(name: K, value: Files[K]): void {
   fs.mkdirSync(DIR, { recursive: true });
   fs.writeFileSync(path.join(DIR, `${name}.json`), JSON.stringify(value, null, 2));
 }
+
+/**
+ * The signed-in user as users.json has them right now. locals.user is read when the
+ * request starts, so two requests sent together (a double-click on Buy) would both see
+ * the old balance. Call this inside an action, with no await between it and the write.
+ * Returns null if the account is gone or was suspended in the meantime.
+ */
+export function currentUser(user: User | null | undefined): User | null {
+  if (!user) return null;
+  const now = read('users').find((u) => u.username === user.username);
+  return now && !now.suspended ? now : null;
+}

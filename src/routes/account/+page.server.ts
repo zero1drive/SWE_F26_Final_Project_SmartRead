@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { read, write } from '$lib/server/db';
+import { currentUser, read, write } from '$lib/server/db';
 import {
   FACE_FRAMES, PROMOTE_AFTER_PURCHASES, PROMOTE_AFTER_SPENT, VC_DISCOUNT, WARNINGS_LIMIT, money, purchaseHistory, validateDeposit
 } from '$lib/server/rules';
@@ -44,7 +44,7 @@ export const actions = {
     const raw = String((await request.formData()).get('amount') ?? '').trim();
     const v = validateDeposit(raw);
     if (!v.ok) return fail(400, { error: v.error, amount: raw });
-    const balance = money(me.balance + v.amount);
+    const balance = money((currentUser(me) ?? me).balance + v.amount); // fresh, in case another request changed it
     write('users', read('users').map((u) => (u.username === me.username ? { ...u, balance } : u)));
     write('ledger', [...read('ledger'), { at: new Date().toISOString(), username: me.username, type: 'deposit', amount: v.amount }]);
     return { ok: `Deposited $${v.amount.toFixed(2)}. Your balance is now $${balance.toFixed(2)}.` };
