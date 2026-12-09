@@ -110,13 +110,13 @@
   }
   button.link:hover { color: var(--ink); }
   .you .button { font-size: 0.9rem; padding: 0.55em 1.2em; }
-  main { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter) 5rem; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter) 5rem; overflow-x: clip; } /* the lamplight glow may spill past the edges */
   footer { max-width: 1180px; margin: 0 auto; padding: 1.5rem var(--gutter) 2.5rem; border-top: 1px solid var(--rule); }
   footer p { max-width: 70ch; margin: 0; }
   @media (max-width: 760px) {
     header { margin-bottom: 2rem; }
     .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem 1rem; padding-top: 1rem; padding-bottom: 0.8rem; }
-    .bar :global(.logo) { font-size: 1.7rem !important; }
+    .bar :global(.logo) { font-size: 1.35rem !important; }
     nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; margin-left: -0.9em; }
     .role { display: none; }
   }

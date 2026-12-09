@@ -42,7 +42,6 @@ body {
   font-optical-sizing: auto;
   background: var(--paper);
   min-height: 100vh;
-  overflow-x: clip; /* the lamplight glow may spill past the edges */
   -webkit-font-smoothing: antialiased;
 }
 

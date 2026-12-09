@@ -86,8 +86,8 @@
   .note {
     position: absolute;
     z-index: 1;
-    left: calc(100% - 1rem);
-    top: 1.5rem;
+    right: -1.5rem;
+    top: -1.25rem;
     white-space: nowrap;
     display: flex;
     align-items: center;
