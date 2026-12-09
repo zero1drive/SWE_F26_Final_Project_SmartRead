@@ -23,9 +23,8 @@
     "vitest": "^4.0.0"
   },
   "dependencies": {
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource/gaegu": "^5.3.0",
-    "@fontsource/im-fell-english": "^5.3.0",
-    "@fontsource/im-fell-english-sc": "^5.3.0",
     "@fontsource/literata": "^5.3.0"
   }
 }

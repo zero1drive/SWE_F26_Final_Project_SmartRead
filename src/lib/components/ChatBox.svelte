@@ -51,7 +51,7 @@
   {#if open}
     <div class="panel">
       <header>
-        <h2 class="hand">ask the clerk</h2>
+        <h2>Ask the clerk</h2>
         <button class="close" onclick={() => (open = false)} aria-label="Close chat">×</button>
       </header>
       <div class="log" bind:this={log} aria-live="polite">
@@ -84,48 +84,52 @@
       </form>
     </div>
   {:else}
-    <button class="tab" onclick={() => (open = true)}>
-      <span class="hand">ask the clerk</span>
+    <button class="tab dark" onclick={() => (open = true)}>
+      <span class="spark" aria-hidden="true"></span>Ask the clerk
     </button>
   {/if}
 </aside>
 
 <style>
-  .chat { position: fixed; right: 16px; bottom: 0; z-index: 20; }
+  .chat { position: fixed; right: 20px; bottom: 20px; z-index: 20; }
   .tab {
-    border: 1.5px solid var(--ink);
-    border-bottom: 0;
-    border-radius: 4px 4px 0 0;
-    background: var(--accent);
-    color: #f8efe0;
-    padding: 0.35em 1.2em 0.5em;
-    font-size: 1.35rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.8em 1.4em;
+    font-size: 0.95rem;
+    box-shadow: 0 14px 30px -12px rgba(31, 26, 23, 0.55);
   }
-  .tab:hover { background: var(--accent-soft); }
+  .spark { width: 8px; height: 8px; border-radius: 50%; background: var(--honey); box-shadow: 0 0 0 4px rgba(232, 180, 96, 0.25); }
   .panel {
-    width: min(380px, calc(100vw - 32px));
-    height: min(520px, calc(100vh - 80px));
+    width: min(390px, calc(100vw - 40px));
+    height: min(540px, calc(100vh - 100px));
     display: flex;
     flex-direction: column;
     background: var(--card);
-    border: 1.5px solid var(--ink);
-    border-bottom: 0;
-    box-shadow: -4px -4px 0 rgba(43, 33, 25, 0.08);
-    background-image: repeating-linear-gradient(transparent 0 27px, rgba(176, 138, 62, 0.12) 27px 28px);
+    border: 1px solid var(--rule);
+    border-radius: 20px;
+    box-shadow: 0 2px 4px rgba(74, 52, 36, 0.06), 0 30px 60px -20px rgba(74, 52, 36, 0.35);
+    overflow: hidden;
+    animation: open 0.2s ease-out;
+    transform-origin: bottom right;
   }
-  header { display: flex; justify-content: space-between; align-items: center; padding: 0.4rem 0.8rem; border-bottom: 1px solid var(--rule); background: var(--paper-deep); }
-  h2 { margin: 0; font-size: 1.5rem; color: var(--accent); }
-  .close { border: 0; background: none; font-size: 1.5rem; padding: 0 0.3rem; }
-  .log { flex: 1; overflow-y: auto; padding: 0.8rem; font-size: 0.95rem; }
-  .msg { margin: 0 0 0.9rem; }
+  @keyframes open { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  header { display: flex; justify-content: space-between; align-items: center; padding: 0.9rem 1rem 0.8rem 1.2rem; border-bottom: 1px solid var(--rule); }
+  h2 { margin: 0; font-size: 1.05rem; }
+  .close { border: 0; background: none; font-size: 1.4rem; line-height: 1; padding: 0.15rem 0.5rem; color: var(--ink-soft); border-radius: var(--pill); }
+  .close:hover { background: var(--paper-deep); color: var(--ink); }
+  .log { flex: 1; overflow-y: auto; padding: 1rem 1.1rem; font-size: 0.95rem; }
+  .msg { margin: 0 0 1rem; }
   .msg p { margin: 0; white-space: pre-wrap; }
+  .msg.clerk > p:first-child { background: var(--paper); padding: 0.6em 0.85em; border-radius: 4px 14px 14px 14px; }
   .msg.you { text-align: right; }
-  .msg.you p { display: inline-block; background: var(--paper-deep); padding: 0.3em 0.7em; border-radius: 3px; text-align: left; }
-  .source { font-size: 0.75rem; margin-top: 0.25rem !important; color: var(--ink-soft); font-style: italic; }
+  .msg.you p { display: inline-block; background: var(--ink); color: var(--card); padding: 0.55em 0.85em; border-radius: 14px 4px 14px 14px; text-align: left; }
+  .source { font-size: 0.75rem; margin-top: 0.35rem !important; padding-left: 0.3rem; color: var(--ink-soft); }
   .source.rag { color: var(--ok); }
-  .source.llm { color: var(--accent); }
+  .source.llm { color: var(--honey-deep); }
   .source.declined, .source.error { color: var(--bad); }
   .thinking { font-style: italic; }
-  form { display: flex; gap: 0.5rem; padding: 0.6rem; border-top: 1px solid var(--rule); background: var(--card); }
+  form { display: flex; gap: 0.5rem; align-items: flex-end; padding: 0.75rem; border-top: 1px solid var(--rule); }
   textarea { flex: 1; resize: none; }
 </style>

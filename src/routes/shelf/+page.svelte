@@ -155,7 +155,7 @@
   {#each Object.keys(names) as w}
     {@const books = onShelf(w as Where)}
     <section class="shelf">
-      <h2 class="hand">{names[w as Where].toLowerCase()}</h2>
+      <h2>{names[w as Where]} <span class="n">{books.length}</span></h2>
       <ul class="row">
         {#each books as b (b.id)}
           <li>
@@ -166,7 +166,7 @@
             </select>
           </li>
         {:else}
-          <li class="empty muted small">nothing here yet</li>
+          <li class="empty muted small">No books here yet. Add one above, or move one from another shelf.</li>
         {/each}
       </ul>
       <div class="plank" aria-hidden="true"></div>
@@ -175,7 +175,7 @@
 </div>
 
 <section class="ruled journal">
-  <div class="write">
+  <div class="write panel">
     <h2>Reading journal</h2>
     <form onsubmit={saveEntry}>
       <label>Book
@@ -201,7 +201,7 @@
         <p class="meta small muted">
           <strong>{byId.get(j.bookId)?.title}</strong> · {new Date(j.at).toLocaleDateString()}
         </p>
-        <p class="text">{j.text}</p>
+        <p class="text reading">{j.text}</p>
         {#if j.question}
           <p class="question"><span class="hand">think about:</span> {j.question}</p>
         {/if}
@@ -223,22 +223,23 @@
   .add { display: flex; flex-wrap: wrap; gap: 1rem; align-items: end; margin: 1.5rem 0 2rem; }
   .add select { margin-top: 0.2rem; max-width: 70vw; }
   .shelves { display: grid; gap: 1.5rem; }
-  .shelf h2 { font-weight: 400; font-size: 1.6rem; color: var(--accent); margin: 0 0 0.3rem; }
+  .shelf h2 { font-size: 1.15rem; margin: 0 0 0.6rem 16px; display: flex; gap: 0.5rem; align-items: baseline; }
+  .shelf h2 .n { font-size: 0.85rem; font-weight: 400; color: var(--ink-soft); }
   .row { list-style: none; margin: 0; padding: 0 16px; display: flex; gap: 14px; align-items: flex-end; overflow-x: auto; min-height: 150px; }
   .row li { display: grid; gap: 4px; flex: 0 0 auto; }
-  .row img { height: 130px; aspect-ratio: 2/3; object-fit: cover; display: block; border-radius: 1px 3px 3px 1px; }
-  .row select { font-size: 0.75rem; padding: 0.1em 0.2em; width: 87px; }
+  .row img { height: 130px; aspect-ratio: 2/3; object-fit: cover; display: block; border-radius: 2px 4px 4px 2px; box-shadow: inset 3px 0 0 rgba(0, 0, 0, 0.14), 0 10px 18px -10px rgba(60, 40, 25, 0.45); }
+  .row select { font-size: 0.75rem; padding: 0.25em 0.3em; width: 87px; border-radius: 8px; }
   .row .empty { align-self: center; font-style: italic; }
-  .plank { height: 14px; background: linear-gradient(var(--wood) 0%, #8b5e38 35%, var(--wood) 70%, var(--wood-dark) 100%); border-radius: 2px; box-shadow: 0 5px 0 -2px rgba(43, 33, 25, 0.25); }
+  .plank { height: 12px; border-radius: 999px; background: linear-gradient(180deg, var(--wood-light), var(--wood) 60%, #46301f); box-shadow: 0 1px 0 rgba(255, 255, 255, 0.25) inset, 0 10px 16px -10px rgba(60, 40, 25, 0.55); }
   .journal { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: 3rem; }
   .write form { display: grid; gap: 0.9rem; }
   .write select, .write textarea { width: 100%; margin-top: 0.2rem; }
   .buttons { display: flex; gap: 0.6rem; }
   .entries { list-style: none; padding: 0; margin: 0; }
-  .entries li { border-bottom: 1px dashed var(--rule); padding: 0.9rem 0; }
+  .entries li { border-bottom: 1px solid var(--rule); padding: 1.1rem 0; }
   .entries .text { white-space: pre-wrap; margin: 0.3rem 0; max-width: var(--measure); }
-  .question { background: var(--paper-deep); padding: 0.5rem 0.8rem; border-left: 3px solid var(--brass); max-width: var(--measure); }
-  .question .hand { color: var(--accent); font-size: 1.2rem; margin-right: 0.3rem; }
+  .question { background: #fbecd0; padding: 0.7rem 1rem; border-radius: var(--radius-sm); max-width: var(--measure); }
+  .question .hand { color: var(--honey-deep); font-size: 1.2rem; margin-right: 0.3rem; }
   .actions { display: flex; gap: 1rem; align-items: baseline; }
   .actions button { font-size: 0.85rem; padding: 0.25em 0.8em; }
   button.link { border: 0; background: none; padding: 0; text-decoration: underline; color: var(--ink-soft); }

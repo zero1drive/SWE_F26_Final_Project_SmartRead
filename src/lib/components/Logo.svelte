@@ -25,5 +25,5 @@
     white-space: nowrap;
   }
   span { display: inline-block; }
-  .logo:hover { color: var(--accent); }
+  .logo:hover { color: var(--honey-deep); }
 </style>

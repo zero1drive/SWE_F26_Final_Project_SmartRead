@@ -11,14 +11,13 @@
 <svelte:head><title>Manage the store · smartread</title></svelte:head>
 
 <h1>Manage the store</h1>
-<nav class="jump small">
-  <a href="#finance">Finance</a> · <a href="#users">Customers</a> · <a href="#lists">Order lists</a> ·
-  <a href="#taboo">Taboo words</a> · <a href="#add">Add a book</a>
+<nav class="jump small" aria-label="Sections">
+  <a href="#finance">Finance</a><a href="#users">Customers</a><a href="#lists">Order lists</a><a href="#taboo">Taboo words</a><a href="#add">Add a book</a>
 </nav>
 
 <section id="finance" class="ruled">
   <h2>Finance</h2>
-  <dl class="figures">
+  <dl class="figures panel">
     <div><dt>Book sales</dt><dd>${f.revenue.toFixed(2)}</dd></div>
     <div><dt>Fines</dt><dd>${f.fines.toFixed(2)}</dd></div>
     <div><dt>Total income</dt><dd>${f.income.toFixed(2)}</dd></div>
@@ -141,18 +140,20 @@
 <section class="ruled" id="face"><FaceEnrol frames={data.faceFrames} /></section>
 
 <style>
-  .jump { margin-top: -0.5rem; }
-  .figures { display: flex; flex-wrap: wrap; gap: 1rem 3rem; margin: 0 0 1.5rem; }
-  .figures dt { font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--ink-soft); }
-  .figures dd { margin: 0; font-size: 1.6rem; }
+  .jump { display: flex; flex-wrap: wrap; gap: 0.4rem; margin-top: -0.25rem; }
+  .jump a { padding: 0.35em 0.9em; border: 1px solid var(--rule); border-radius: var(--pill); background: var(--card); color: var(--ink); text-decoration: none; font-weight: 500; }
+  .jump a:hover { border-color: var(--ink-soft); }
+  .figures { display: flex; flex-wrap: wrap; gap: 1.25rem 3rem; margin: 0 0 1.75rem; }
+  .figures dt { font-size: 0.85rem; font-weight: 500; color: var(--ink-soft); }
+  .figures dd { margin: 0; font-size: 1.75rem; font-weight: 600; letter-spacing: -0.02em; }
   .narrow { max-width: 640px; }
   .inline { display: inline-flex; gap: 0.4rem; align-items: center; margin: 0; }
   .inline button { padding: 0.2em 0.7em; font-size: 0.85rem; }
-  tr.suspended td { background: #f3e1dc; }
+  tr.suspended td { background: var(--bad-bg); }
   .bad, .neg { color: var(--bad); }
   .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3rem; }
   .words { list-style: none; padding: 0; display: flex; flex-wrap: wrap; gap: 0.5rem; }
-  .words li { border: 1px solid var(--rule); background: var(--card); padding: 0.1em 0.2em 0.1em 0.6em; }
+  .words li { border: 1px solid var(--rule); background: var(--card); border-radius: var(--pill); padding: 0.2em 0.3em 0.2em 0.85em; }
   .words form { display: inline; }
   .x { border: 0; background: none; padding: 0 0.3em; color: var(--bad); font-size: 1.1rem; }
   .book-form { display: grid; grid-template-columns: 1fr 1fr; gap: 0.9rem 1.5rem; max-width: 760px; }

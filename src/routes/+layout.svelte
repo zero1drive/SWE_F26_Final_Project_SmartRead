@@ -1,11 +1,8 @@
 <script lang="ts">
+  import '@fontsource-variable/bricolage-grotesque';
   import '@fontsource/literata/400.css';
   import '@fontsource/literata/400-italic.css';
   import '@fontsource/literata/600.css';
-  import '@fontsource/im-fell-english/400.css';
-  import '@fontsource/im-fell-english/400-italic.css';
-  import '@fontsource/im-fell-english-sc/400.css';
-  import '@fontsource/gaegu/300.css';
   import '@fontsource/gaegu/400.css';
   import '../app.css';
   import Logo from '$lib/components/Logo.svelte';
@@ -13,7 +10,7 @@
   import { page } from '$app/state';
 
   let { data, children } = $props();
-  const roleName = { SU: 'manager', RC: 'member', VC: 'VIP member' } as const;
+  const roleName = { SU: 'Manager', RC: 'Member', VC: 'VIP' } as const;
 
   const links = $derived([
     { href: '/catalog', label: 'Catalog' },
@@ -32,15 +29,18 @@
       {#each links as l}
         <a href={l.href} class:current={page.url.pathname.startsWith(l.href)}>{l.label}</a>
       {/each}
+    </nav>
+    <div class="you">
       {#if data.user}
         <span class="who">
-          {data.user.name.split(' ')[0]} <span class="hand role">· {roleName[data.user.role]}</span>
+          {data.user.name.split(' ')[0]}
+          <span class="role" class:vip={data.user.role === 'VC'}>{roleName[data.user.role]}</span>
         </span>
         <form method="POST" action="/login?/logout"><button class="link">Log out</button></form>
       {:else}
-        <a href="/login" class:current={page.url.pathname === '/login'}>Log in</a>
+        <a href="/login" class="button dark">Log in</a>
       {/if}
-    </nav>
+    </div>
   </div>
 </header>
 
@@ -53,38 +53,71 @@
 
 <footer>
   <p class="small muted">
-    smartread · a small bookstore run by Group Z · open 10 to 8, closed Mondays ·
-    books from <a href="https://www.gutenberg.org">Project Gutenberg</a>
+    smartread is a small bookstore run by Group Z, open 10 am to 8 pm, Tuesday to Sunday.
+    Books come from <a href="https://www.gutenberg.org">Project Gutenberg</a>.
   </p>
 </footer>
 
 <style>
-  header {
-    border-bottom: 1px solid var(--rule);
-    box-shadow: 0 3px 0 -2px var(--rule);
-    margin-bottom: 2.5rem;
+  header { position: relative; margin-bottom: 3rem; }
+  /* a hairline that fades out at both ends */
+  header::after {
+    content: '';
+    position: absolute;
+    left: 50%;
+    bottom: 0;
+    width: min(1100px, 90%);
+    height: 1px;
+    transform: translateX(-50%);
+    background: linear-gradient(90deg, transparent, var(--rule) 20%, var(--rule) 80%, transparent);
   }
   .bar {
     max-width: 1180px;
     margin: 0 auto;
-    padding: 1.4rem var(--gutter) 1rem;
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 1rem 2rem;
-    flex-wrap: wrap;
+    padding: 1.2rem var(--gutter);
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: center;
+    gap: 1rem 2.5rem;
   }
-  nav { display: flex; align-items: baseline; gap: 1.4rem; flex-wrap: wrap; font-size: 0.95rem; }
-  nav a { color: var(--ink); text-decoration: none; padding-bottom: 2px; border-bottom: 1.5px solid transparent; }
-  nav a:hover { border-color: var(--rule); color: var(--ink); }
-  nav a.current { border-color: var(--accent); }
-  .who { color: var(--ink-soft); }
-  .role { font-size: 1.05rem; color: var(--accent); }
-  nav form { display: inline; margin: 0; }
+  nav { display: flex; justify-content: flex-end; gap: 0.25rem; flex-wrap: wrap; }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+    font-weight: 500;
+    font-size: 0.95rem;
+    padding: 0.45em 0.9em;
+    border-radius: var(--pill);
+    transition: background-color 0.15s ease;
+  }
+  nav a:hover { background: var(--paper-deep); color: var(--ink); }
+  nav a.current { background: var(--card); box-shadow: inset 0 0 0 1px var(--rule); }
+  .you { display: flex; align-items: center; gap: 0.9rem; }
+  .who { display: inline-flex; align-items: center; gap: 0.5rem; font-weight: 500; }
+  .role {
+    font-size: 0.75rem;
+    font-weight: 500;
+    padding: 0.2em 0.65em;
+    border-radius: var(--pill);
+    background: var(--paper-deep);
+    color: var(--ink-soft);
+  }
+  .role.vip { background: var(--honey-light); color: #5c3f0f; }
+  .you form { margin: 0; }
   button.link {
     border: 0; padding: 0; background: none; color: var(--ink-soft);
-    text-decoration: underline; text-underline-offset: 3px; font-size: 0.95rem;
+    text-decoration: underline; text-underline-offset: 3px; font-size: 0.9rem; font-weight: 400;
   }
-  main { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter) 4rem; }
-  footer { border-top: 1px solid var(--rule); max-width: 1180px; margin: 0 auto; padding: 1.25rem var(--gutter) 2rem; }
+  button.link:hover { color: var(--ink); }
+  .you .button { font-size: 0.9rem; padding: 0.55em 1.2em; }
+  main { max-width: 1180px; margin: 0 auto; padding: 0 var(--gutter) 5rem; }
+  footer { max-width: 1180px; margin: 0 auto; padding: 1.5rem var(--gutter) 2.5rem; border-top: 1px solid var(--rule); }
+  footer p { max-width: 70ch; margin: 0; }
+  @media (max-width: 760px) {
+    header { margin-bottom: 2rem; }
+    .bar { grid-template-columns: minmax(0, 1fr) auto; gap: 0.6rem 1rem; padding-top: 1rem; padding-bottom: 0.8rem; }
+    .bar :global(.logo) { font-size: 1.7rem !important; }
+    nav { grid-column: 1 / -1; grid-row: 2; justify-content: flex-start; margin-left: -0.9em; }
+    .role { display: none; }
+  }
 </style>
