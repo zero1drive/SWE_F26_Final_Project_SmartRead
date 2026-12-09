@@ -1,0 +1,42 @@
+---
+title: "UC-07 Manage funds and buy books (Petri net)"
+---
+flowchart TB
+    P0(("P0 Active account ●"))
+    Pd(("P1 Deposit entered"))
+    Pb(("P2 Buy clicked"))
+    Pc(("P3 Cost known"))
+    Pk(("P4 Book bought"))
+    Pf(("P5 Fined"))
+    Ps(("P6 Suspended"))
+    Psd(("P7 SU deposit entered"))
+    Pr(("P8 Funded, still suspended"))
+    t1["t1 valid deposit: balance += amount, ledger deposit"]
+    t2["t2 cost = priceFor(role, price) (VC 10% off)"]
+    t3["t3 [cost ≤ balance] balance -= cost, ledger purchase"]
+    t4["t4 promotion check (UC-14)"]
+    t5["t5 [cost > balance] reject, balance -= $1, ledger fine"]
+    t6["t6 [balance ≥ 0] stay active"]
+    t7["t7 [balance < 0] suspended = true"]
+    t8["t8 SU deposit: balance += amount"]
+    t9["t9 [balance > 0] SU clicks Reopen"]
+    t10["t10 [balance ≤ 0] wait for more funds"]
+    P0 --> t1
+    Pd --> t1
+    t1 --> P0
+    P0 --> t2
+    Pb --> t2
+    t2 --> Pc
+    Pc --> t3 --> Pk --> t4 --> P0
+    Pc --> t5 --> Pf
+    Pf --> t6 --> P0
+    Pf --> t7 --> Ps
+    Ps --> t8
+    Psd --> t8
+    t8 --> Pr
+    Pr --> t9 --> P0
+    Pr --> t10 --> Ps
+    classDef t fill:#111,color:#fff,stroke:#111
+    classDef p fill:#fff,stroke:#111,stroke-width:2px
+    class t1,t2,t3,t4,t5,t6,t7,t8,t9,t10 t
+    class P0,Pd,Pb,Pc,Pk,Pf,Ps,Psd,Pr p

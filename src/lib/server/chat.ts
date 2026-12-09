@@ -10,6 +10,7 @@ import { read, write, type User } from './db';
 import { AiDown, chat, cosine, embed, models } from './ai';
 import { PROMOTE_AFTER_PURCHASES, PROMOTE_AFTER_SPENT, RAG_MIN_SCORE, VC_DISCOUNT, money, purchaseHistory, usd } from './rules';
 import { financeReport, orderLists } from './reports';
+import { personal } from './recommend';
 
 const STORE_DIR = path.resolve('data/store_info');
 
@@ -18,6 +19,7 @@ export interface Reply {
   source: 'rag' | 'llm' | 'declined' | 'error';
   files?: string[];
   score?: number; // best store-file similarity, shown so the RAG decision is visible
+  accountData?: boolean; // the LLM answered from this user's own records (or the SU's finance data), not from general knowledge
 }
 
 // ---------- embeddings with a cache in data/embeddings.json ----------
@@ -95,8 +97,14 @@ function roleContext(user: User | null): string {
   if (user.role === 'VC') {
     const savings = money(bought.reduce((s, e) => s + Math.max(0, (books.find((b) => b.id === e.bookId)?.price ?? e.amount) - e.amount), 0));
     lines.push(`As a VIP they get ${VC_DISCOUNT * 100}% off every book and have saved ${usd(savings)} so far.`);
+    // VIP extras (spec: VS < RC < VC < SU): their personal picks and the best-rated books with ratings.
+    const picks = personal(user.username, books, read('views'), ledger, 3).books;
+    lines.push('VIP picks for them: ' + (picks.map((b) => `${b.title} by ${b.author} (VIP price ${usd(money(b.price * (1 - VC_DISCOUNT)))})`).join('; ') || 'none'));
+    const rated = orderLists().toOrder.map((r) => `${r.title} (${r.average?.toFixed(1)} stars from ${r.ratings} ratings)`);
+    lines.push('Best-rated books in the store right now: ' + (rated.join('; ') || 'none yet'));
   } else {
-    lines.push(`They become VIP after more than ${PROMOTE_AFTER_PURCHASES} purchases or more than ${usd(PROMOTE_AFTER_SPENT)} spent.`);
+    const since = purchaseHistory(ledger, user.username, user.demotedAt);
+    lines.push(`They become VIP after more than ${PROMOTE_AFTER_PURCHASES} purchases or more than ${usd(PROMOTE_AFTER_SPENT)} spent${user.demotedAt ? ` (counted since their demotion: ${since.count} purchases, ${usd(since.spent)})` : ''}.`);
   }
   lines.push('Do not reveal anything about other customers or the store finances.');
   return lines.join('\n');
@@ -145,12 +153,15 @@ export async function answer(question: string, user: User | null): Promise<Reply
     };
   }
 
+  // These skip RAG and are answered from the user's own records (or, for the SU, the finance data).
+  const usesAccountData = restricted || Boolean(user && PERSONAL.test(q));
+
   try {
     // Finance/customer questions from the SU, and "my balance"-type questions, are about
     // live data in the role context, not the store files, so they skip RAG.
     let best: number | undefined;
     let noLocalInfo = false; // a store question, but no store files could be read
-    if (!restricted && !(user && PERSONAL.test(q))) {
+    if (!usesAccountData) {
       const chunks = storeChunks();
       noLocalInfo = chunks.length === 0;
       if (chunks.length) {
@@ -188,7 +199,7 @@ export async function answer(question: string, user: User | null): Promise<Reply
       { role: 'user', content: q }
     ]);
     const note = noLocalInfo ? '\n\n(No local store information is available right now, so this answer is from the LLM only.)' : '';
-    return { answer: text + note, source: 'llm', score: best };
+    return { answer: text + note, source: 'llm', score: best, ...(usesAccountData ? { accountData: true } : {}) };
   } catch (e) {
     if (e instanceof AiDown) return { answer: e.message, source: 'error' };
     throw e;

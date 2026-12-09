@@ -47,7 +47,7 @@ export const actions = {
     if (!book) return fail(404, { buyError: 'That book is gone.' });
 
     const ledger = read('ledger');
-    const result = purchase(me, book.price, purchaseHistory(ledger, me.username));
+    const result = purchase(me, book.price, purchaseHistory(ledger, me.username, me.demotedAt));
     const now = new Date().toISOString();
     write('users', read('users').map((u) => (u.username === me.username ? result.account : u)));
 
