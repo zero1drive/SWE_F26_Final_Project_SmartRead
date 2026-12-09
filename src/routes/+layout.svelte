@@ -69,7 +69,7 @@
     margin: 0 auto;
     padding: 1.4rem var(--gutter) 1rem;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     justify-content: space-between;
     gap: 1rem 2rem;
     flex-wrap: wrap;
