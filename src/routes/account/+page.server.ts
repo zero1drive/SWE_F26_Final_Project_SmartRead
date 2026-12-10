@@ -1,5 +1,5 @@
 import { fail, redirect } from '@sveltejs/kit';
-import { read, write } from '$lib/server/db';
+import { read, write, freshUser, serialize } from '$lib/server/db';
 import {
   FACE_FRAMES, PROMOTE_AFTER_PURCHASES, PROMOTE_AFTER_SPENT, VC_DISCOUNT, WARNINGS_LIMIT, money, purchaseHistory, validateDeposit
 } from '$lib/server/rules';
@@ -45,9 +45,15 @@ export const actions = {
     const raw = String((await request.formData()).get('amount') ?? '').trim();
     const v = validateDeposit(raw);
     if (!v.ok) return fail(400, { error: v.error, amount: raw });
-    const balance = money(me.balance + v.amount);
-    write('users', read('users').map((u) => (u.username === me.username ? { ...u, balance } : u)));
-    write('ledger', [...read('ledger'), { at: new Date().toISOString(), username: me.username, type: 'deposit', amount: v.amount }]);
-    return { ok: `Deposited $${v.amount.toFixed(2)}. Your balance is now $${balance.toFixed(2)}.` };
+    // Issue #5: add to the balance on disk, not the one from page load, and let no other
+    // money change slip between the read and the write.
+    return serialize(() => {
+      const acct = freshUser(me.username);
+      if (!acct) return fail(401, { error: 'That account no longer exists.' });
+      const balance = money(acct.balance + v.amount);
+      write('users', read('users').map((u) => (u.username === acct.username ? { ...u, balance } : u)));
+      write('ledger', [...read('ledger'), { at: new Date().toISOString(), username: me.username, type: 'deposit', amount: v.amount }]);
+      return { ok: `Deposited $${v.amount.toFixed(2)}. Your balance is now $${balance.toFixed(2)}.` };
+    });
   }
 };
