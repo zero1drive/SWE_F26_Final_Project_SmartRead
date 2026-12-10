@@ -92,12 +92,17 @@ export const actions = {
     if (mod.blocked) {
       const base = `Your comment had ${mod.count} words from our taboo list, so it was blocked`;
       if (!me) return fail(400, { reviewError: `${base}.`, comment });
-      const w = addWarning(me);
-      write('users', read('users').map((u) => (u.username === me.username ? w.account : u)));
-      let msg = `${base} and you received a warning (${me.warnings + 1} so far).`;
-      if (w.suspended) msg += ' That is more than 2 warnings, so your account is now suspended.';
-      if (w.demoted) msg += ' That is more than 2 warnings, so you are no longer a VIP member. Your warnings have been reset.';
-      return fail(400, { reviewError: msg, comment });
+      // Issue #5: warnings count from the account on disk, not from this request's snapshot.
+      return serialize(() => {
+        const acct = freshUser(me.username);
+        if (!acct) return fail(401, { reviewError: `${base}. (But your account no longer exists.)`, comment });
+        const w = addWarning(acct);
+        write('users', read('users').map((u) => (u.username === acct.username ? w.account : u)));
+        let msg = `${base} and you received a warning (${acct.warnings + 1} so far).`;
+        if (w.suspended) msg += ' That is more than 2 warnings, so your account is now suspended.';
+        if (w.demoted) msg += ' That is more than 2 warnings, so you are no longer a VIP member. Your warnings have been reset.';
+        return fail(400, { reviewError: msg, comment });
+      });
     }
 
     const review: Review = { at: new Date().toISOString(), bookId: params.id, author, stars, comment: mod.text };
