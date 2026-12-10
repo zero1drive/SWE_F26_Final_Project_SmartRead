@@ -6,6 +6,30 @@ const DIR = path.resolve('data');
 
 export type Role = 'SU' | 'RC' | 'VC';
 
+// ---------- concurrency (issue #5) ----------
+// buy, review and deposit used the account as it was when the request *started*
+// (locals.user, filled by hooks.server.ts). Several clicks that arrive together then all
+// spend the same balance and the last write wins. Fix: every change to users/ledger
+// re-reads the account from disk inside this queue, so one request's money math always
+// sees the previous one's writes. Node runs the callback exclusively until it awaits.
+
+let queue: Promise<unknown> = Promise.resolve();
+
+/** Runs fn after every earlier serialize() has finished, keeping its result. */
+export function serialize<T>(fn: () => T | Promise<T>): Promise<T> {
+  const result = queue.then(fn, fn); // keep going even if the previous section threw
+  queue = result.then(
+    () => undefined,
+    () => undefined
+  );
+  return result;
+}
+
+/** The account as it is on disk *now*. Never do money math on a request-start copy. */
+export function freshUser(username: string): User | undefined {
+  return read('users').find((u) => u.username === username);
+}
+
 export interface User {
   username: string;
   name: string;
