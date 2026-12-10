@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { error, fail } from '@sveltejs/kit';
-import { read, write, type Book } from '$lib/server/db';
+import { read, write, serialize, type Book } from '$lib/server/db';
 import { FACE_FRAMES, canReopen, money, validateDeposit } from '$lib/server/rules';
 import { financeReport, orderLists } from '$lib/server/reports';
 import { makeCover } from '$lib/server/cover';
@@ -91,28 +91,33 @@ export const actions = {
     const username = String(form.get('username') ?? '');
     const v = validateDeposit(String(form.get('amount') ?? '').trim());
     if (!v.ok) return fail(400, { userError: v.error, username });
-    const users = read('users');
-    const user = users.find((u) => u.username === username && u.role !== 'SU');
-    if (!user) return fail(404, { userError: 'No such customer.', username });
-    user.balance = money(user.balance + v.amount);
-    write('users', users);
-    write('ledger', [...read('ledger'), { at: new Date().toISOString(), username, type: 'deposit', amount: v.amount }]);
-    return {
-      userOk: `Deposited $${v.amount.toFixed(2)} for ${user.name}. Balance is now $${user.balance.toFixed(2)}.` +
-        (canReopen(user) ? ' You can reopen the account now.' : user.suspended ? ' The balance must be above $0 to reopen.' : ''),
-      username
-    };
+    // Issue #5: the same rule as the customer pages — the whole read-modify-write runs serialized.
+    return serialize(() => {
+      const users = read('users');
+      const user = users.find((u) => u.username === username && u.role !== 'SU');
+      if (!user) return fail(404, { userError: 'No such customer.', username });
+      user.balance = money(user.balance + v.amount);
+      write('users', users);
+      write('ledger', [...read('ledger'), { at: new Date().toISOString(), username, type: 'deposit', amount: v.amount }]);
+      return {
+        userOk: `Deposited $${v.amount.toFixed(2)} for ${user.name}. Balance is now $${user.balance.toFixed(2)}.` +
+          (canReopen(user) ? ' You can reopen the account now.' : user.suspended ? ' The balance must be above $0 to reopen.' : ''),
+        username
+      };
+    });
   },
 
   reopen: async ({ request, locals }) => {
     requireSU(locals);
     const username = String((await request.formData()).get('username') ?? '');
-    const users = read('users');
-    const user = users.find((u) => u.username === username);
-    if (!user) return fail(404, { userError: 'No such customer.', username });
-    if (!canReopen(user)) return fail(400, { userError: `${user.name}'s balance must be above $0 before reopening.`, username });
-    user.suspended = false;
-    write('users', users);
-    return { userOk: `Reopened ${user.name}'s account. They can log in again.`, username };
+    return serialize(() => {
+      const users = read('users');
+      const user = users.find((u) => u.username === username);
+      if (!user) return fail(404, { userError: 'No such customer.', username });
+      if (!canReopen(user)) return fail(400, { userError: `${user.name}'s balance must be above $0 before reopening.`, username });
+      user.suspended = false;
+      write('users', users);
+      return { userOk: `Reopened ${user.name}'s account. They can log in again.`, username };
+    });
   }
 };
